@@ -1,17 +1,14 @@
 from PyQt6.QtWidgets import (
 	QWidget,
 	QLineEdit,
-	QHBoxLayout,
 )
 from PyQt6.QtWidgets import QStyle, QStyleOption
 from PyQt6.QtGui import QPainter
-from PyQt6.QtCore import Qt, pyqtSignal
 from Code.Utils.Constants.coordinate import Coordinate
 from Code.Utils.Constants.theme import Clr, Fnt
 from Code.Utils.Constants.message import Message
 from Code.UI.Component.CommonWidget.rounded_text_button import RoundedTextButton
 from Code.UI.Component.CommonWidget.flow_layout import FlowLayout
-from Code.Utils.Constants.enum import FilterState
 
 
 class SearchLine(QWidget):
@@ -28,8 +25,8 @@ class SearchLine(QWidget):
 		
 		self.main_layout = FlowLayout(self)
 		self.search_input = QLineEdit()
-		self.test = RoundedTextButton(25, 25, 12, True, 12)
-		self.test1 = RoundedTextButton(25, 25, 12, True, 12)
+		self.btn_clear_sort = RoundedTextButton(25, 25, 12, True, 12) # TODO: Поменять на иконки
+		self.btn_search = RoundedTextButton(25, 25, 12, True, 12) # TODO: Поменять на иконки
 
 	def init_content(self):
 		self.search_input.setObjectName("SearchImput")
@@ -38,25 +35,28 @@ class SearchLine(QWidget):
 		self.search_input.setPlaceholderText("Поиск...")
 		self.search_input.setFixedHeight(40)
 
-		self.test.set_text('1')
-		self.test1.set_text('2')
+		self.btn_clear_sort.set_text('1')
+		self.btn_search.set_text('2')
 
 		self.main_layout.addWidget(self.search_input, 5, 5, fill_width=True, fill_height=True)
-		self.main_layout.addWidget(self.test, 10, 15, align_right=True)
-		self.main_layout.addWidget(self.test1, 40, 15, align_right=True)
+		self.main_layout.addWidget(self.btn_clear_sort, 10, 15, align_right=True)
+		self.main_layout.addWidget(self.btn_search, 40, 15, align_right=True)
+
+	def clear_sort(self):
+		self.search_input.clear()
 	
 	def update_theme(self):
 		self.setStyleSheet(f'''
 			#SearchImput {{
-				background-color: #2b2b2b;        /* Цвет фона (темно-серый) */
-				border: 2px solid {Clr.sub_bg()};         /* Толщина, тип и цвет бордера (синий) */
-				border-radius: 10px;                /* Скругление углов */
-				color: {Clr.white()};                    /* Цвет самого текста при вводе */
-				padding: 5px 75px 5px 8px;                  /* Внутренние отступы, чтобы текст не прилипал к краям */
+				background-color: #2b2b2b;
+				border: 2px solid {Clr.sub_bg()};
+				border-radius: 10px;
+				color: {Clr.white()};
+				padding: 5px 75px 5px 8px;
 			}}
 		''')
-		self.test.set_color(Clr.sub_bg())
-		self.test1.set_color(Clr.sub_bg())
+		self.btn_clear_sort.set_color(Clr.sub_bg())
+		self.btn_search.set_color(Clr.sub_bg())
 		#self.setStyleSheet("background-color: red;")
 	
 	def paintEvent(self, event):

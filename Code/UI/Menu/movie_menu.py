@@ -38,12 +38,8 @@ class MovieMenu(QWidget):
 		search_filter_area_layout = QVBoxLayout(search_filter_area_widget)
 		search_filter_area_layout.setContentsMargins(0, 0, 0, 0)
 		search_filter_area_layout.setSpacing(0)
-
-		#region Область поисковой строки
-		search_line_widget = SearchLine(width=600, height=50)
-		search_line_widget.init_content()
 		#endregion
-		
+
 		#region Область фильтра
 		filter_area_widget = QWidget()
 		filter_area_widget.setStyleSheet("background-color: transparent;")
@@ -51,22 +47,25 @@ class MovieMenu(QWidget):
 		filter_area_layout = QHBoxLayout(filter_area_widget)
 		filter_area_layout.setContentsMargins(0, 0, 0, 0)
 		filter_area_layout.setSpacing(0)
+		#endregion
 
 		#region Область хэштегов
 		hashtag_choice_widget = HashtagFilterManager()
 		hashtag_choice_widget.setStyleSheet("background-color: transparent;")
 		#endregion
 
+		#region Область поисковой строки
+		search_line_widget = SearchLine(width=600, height=50)
+		search_line_widget.init_content()
+		search_line_widget.btn_clear_sort.clicked.connect(lambda: self._clear_sort(search_line_widget.clear_sort, hashtag_choice_widget.filter_field.clear_filter))
+		#endregion
+		
 		#region Область размера иконок
 		element_view_mode_widget = ElementViewModeManager()
 		element_view_mode_widget.setStyleSheet("background-color: transparent;")
 
 		element_view_mode_widget.register_modes(modes=[ElementViewMode.LIST, ElementViewMode.POSTER, ElementViewMode.INFO])
 		element_view_mode_widget.mode_changed.connect(self._element_view_mode_changed)
-		#endregion
-
-		#endregion
-
 		#endregion
 
 		#region Область контента
@@ -89,6 +88,10 @@ class MovieMenu(QWidget):
 	def _element_view_mode_changed(self, new_mode: ElementViewMode):
 		if self._element_view_mode != new_mode:
 			self._element_view_mode = new_mode
+
+	def _clear_sort(self, clear_search: function, clear_hashtag: function):
+		clear_search()
+		clear_hashtag()
 	
 	def update_theme(self):
 		self.setStyleSheet(f'''
