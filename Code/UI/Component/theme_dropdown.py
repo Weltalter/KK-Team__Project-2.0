@@ -6,10 +6,10 @@ from Code.Utils.Constants.theme import Clr
 from Code.Utils.Constants.coordinate import Coordinate
 from Code.Utils.Constants.setting import Setting
 from Code.Utils.Constants.icon import Icon
-from Code.UI.Component.CommonWidget.rounded_icon_button import RoundedIconButton
+from Code.UI.Component.CommonWidget.icon_button import IconButton
 
 
-class ThemeSubButton(RoundedIconButton):
+class ThemeSubButton(IconButton):
 	def __init__(self, theme_id: int = 0, width: int = 20, height: int = 20, radius: int = 20, path_to_icon: str = None, theme_button=None, parent=None):
 		super().__init__(width=width, height=height, radius=radius, path_to_icon=path_to_icon, border_flag=True, parent=parent)
 		self.setIcon()
@@ -21,7 +21,7 @@ class ThemeSubButton(RoundedIconButton):
 	def _pick_theme(self):
 		self._theme_button.change_theme(self.id)
 
-class ThemeDropdown(RoundedIconButton):
+class ThemeDropdown(IconButton):
 	def __init__(self, parent=None):
 		logging.info('Виджет "ThemeDropdown": Инициализация...')
 		self._coordinate = Coordinate()

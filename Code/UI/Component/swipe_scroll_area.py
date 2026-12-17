@@ -16,7 +16,7 @@ from Code.Utils.Constants.setting import Setting
 from Code.Utils.Constants.message import Message
 from Code.Utils.Constants.icon import Icon
 from Code.Utils.Constants.enum import MenuId
-from Code.UI.Component.CommonWidget.rounded_icon_button import RoundedIconButton
+from Code.UI.Component.CommonWidget.icon_button import IconButton
 
 
 class SwipeWidget(QWidget):
@@ -33,7 +33,7 @@ class SwipeWidget(QWidget):
 		self.lbl = None
 	
 	def set_button(self, width: int = 20, height: int = 20, radius: int = 10, path_to_icon=None):
-		self.btn = RoundedIconButton(width=width, height=height, radius=radius, path_to_icon=path_to_icon, border_flag=True)
+		self.btn = IconButton(width=width, height=height, radius=radius, path_to_icon=path_to_icon, border_flag=True)
 		self.btn.setIcon()
 		self.swipe_layout.addWidget(self.btn)
 

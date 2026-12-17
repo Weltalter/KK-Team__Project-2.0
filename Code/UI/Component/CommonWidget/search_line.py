@@ -7,7 +7,7 @@ from PyQt6.QtGui import QPainter
 from Code.Utils.Constants.coordinate import Coordinate
 from Code.Utils.Constants.theme import Clr, Fnt
 from Code.Utils.Constants.message import Message
-from Code.UI.Component.CommonWidget.rounded_text_button import RoundedTextButton
+from Code.UI.Component.CommonWidget.text_button import TextButton
 from Code.UI.Component.CommonWidget.flow_layout import FlowLayout
 
 
@@ -25,8 +25,8 @@ class SearchLine(QWidget):
 		
 		self.main_layout = FlowLayout(self)
 		self.search_input = QLineEdit()
-		self.btn_clear_sort = RoundedTextButton(25, 25, 12, True, 12) # TODO: Поменять на иконки
-		self.btn_search = RoundedTextButton(25, 25, 12, True, 12) # TODO: Поменять на иконки
+		self.btn_clear_sort = TextButton(25, 25, 12, True, 12) # TODO: Поменять на иконки
+		self.btn_search = TextButton(25, 25, 12, True, 12) # TODO: Поменять на иконки
 
 	def init_content(self):
 		self.search_input.setObjectName("SearchImput")

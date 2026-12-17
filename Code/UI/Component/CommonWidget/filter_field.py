@@ -6,12 +6,12 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from Code.Utils.Constants.coordinate import Coordinate
 from Code.Utils.Constants.theme import Clr, Fnt
 from Code.Utils.Scripts.id_generator import IdGenerator
-from Code.UI.Component.CommonWidget.rounded_text_button import RoundedTextButton
+from Code.UI.Component.CommonWidget.text_button import TextButton
 from Code.UI.Component.CommonWidget.flow_layout import FlowLayout
 from Code.Utils.Constants.enum import FilterState
 
 
-class FilterButton(RoundedTextButton):
+class FilterButton(TextButton):
 	"""Элемент UI. Кнопка фильтрации.
 
 	Кнопка имеет три различных состояния:

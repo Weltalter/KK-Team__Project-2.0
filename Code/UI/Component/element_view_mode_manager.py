@@ -9,10 +9,10 @@ from Code.Utils.Constants.coordinate import Coordinate
 from Code.Utils.Constants.theme import Clr
 from Code.Utils.Constants.message import Message
 from Code.Utils.Constants.enum import ElementViewMode
-from Code.UI.Component.CommonWidget.rounded_text_button import RoundedTextButton
+from Code.UI.Component.CommonWidget.text_button import TextButton
 
 
-class ElementViewModeButton(RoundedTextButton): # TODO: Поменять RoundedTextButton на RoundedIconButton
+class ElementViewModeButton(TextButton): # TODO: Поменять TextButton на IconButton
 	def __init__(self, mode, width: int = 20, height: int = 20, radius: int = 20, parent=None):
 		super().__init__(width=width, height=height, radius=radius, border_flag=True, parent=parent)
 		self._mode: ElementViewMode = mode

@@ -6,10 +6,10 @@ from Code.Utils.Constants.coordinate import Coordinate
 from Code.Utils.Constants.setting import Setting
 from Code.Utils.Constants.message import Message
 from Code.Utils.Constants.theme import Clr
-from Code.UI.Component.CommonWidget.rounded_text_button import RoundedTextButton
+from Code.UI.Component.CommonWidget.text_button import TextButton
 
 
-class LanguageSubButton(RoundedTextButton):
+class LanguageSubButton(TextButton):
 	def __init__(self, language_id: int = 0, width: int = 20, height: int = 20, radius: int = 20, font_size: int = 14, language_button=None, parent=None):
 		super().__init__(width=width, height=height, radius=radius, border_flag=True, font_size=font_size, parent=parent)
 		self.id = language_id
@@ -20,7 +20,7 @@ class LanguageSubButton(RoundedTextButton):
 	def _pick_language(self):
 		self._language_button.change_language(self.id)
 
-class LanguageDropdown(RoundedTextButton):
+class LanguageDropdown(TextButton):
 	def __init__(self, parent=None):
 		logging.info('Виджет "LanguageDropdown": Инициализация...')
 		self._coordinate = Coordinate()
