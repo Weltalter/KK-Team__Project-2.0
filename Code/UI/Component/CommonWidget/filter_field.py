@@ -12,11 +12,27 @@ from Code.Utils.Constants.enum import FilterState
 
 
 class FilterButton(RoundedTextButton):
+	"""Элемент UI. Кнопка фильтрации.
+
+	Кнопка имеет три различных состояния:
+		- **NEUTRAL** (серый фон).
+		- **DISABLE** (красный фон).
+		- **ENABLE** (зеленый фон).
+	
+	Attributes:
+		filter_changed: Сигнал-оповещение о смене состояния фильтра.
+	"""
 	_index: int = None
 	_filter_state: FilterState = FilterState.NEUTRAL
 	filter_changed = pyqtSignal(int, FilterState)
 
 	def __init__(self, index: int, text: str):
+		"""Инициализирует кнопку фильтрации.
+
+		Args:
+			index: Текущий идентификатор в списке фильтров текущего состояния
+			text: Имя фильтра.
+		"""
 		self._coordinate = Coordinate()
 
 		width, height = Fnt.px_size(Fnt.shantell_sans(self._coordinate.filter_btn_font_size), text)
@@ -34,19 +50,43 @@ class FilterButton(RoundedTextButton):
 		self.clicked.connect(self._change_state)
 
 	def change_index(self, new_index: int):
+		"""Меняет уникальный идентификатор на другой.
+
+		Args:
+			new_index: Новый идентификатор фильтра.
+		"""
 		self._index = new_index
 
 	def clear_state(self):
+		"""Сбрасывает состояние фильтра в нейтральное.
+
+		Меняет цвет фона кнопки на соответствующий.
+		"""
 		self._filter_state = FilterState(0)
 		self.set_color(Clr.filter_bg(self._filter_state))
 
 	def _change_state(self):
+		"""Меняет состояние фильтра на следующее в FilterState.
+
+		Меняет цвет фона кнопки на соответствующий.
+		"""
 		self.filter_changed.emit(self._index, self._filter_state)
 		self._filter_state = FilterState((self._filter_state + 1) % 3)
 		self.set_color(Clr.filter_bg(self._filter_state))
 
 class FilterField(QScrollArea):
+	"""Элемент UI. Поле фильтрации.
+
+	Содержит кнопки с тремя возможными состояниями фильтрации. Подстраивает расположение
+	кнопок под текущий размер поля. Выдает информацию о текущем состоянии всех кнопок.
+	"""
 	def __init__(self, width=None, height=None):
+		"""Инициализирует поле фильтрации.
+
+		Args:
+			width: Ширина поля фильтрации.
+			height: Высота поля фильтрации.
+		"""
 		super().__init__()
 		self._coordinate = Coordinate()
 
@@ -64,14 +104,19 @@ class FilterField(QScrollArea):
 		self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 		self.setStyleSheet("QScrollArea { border: none; background-color: transparent; }")
 
-		self.container = QWidget()
-		self.container.setStyleSheet("background-color: transparent;") 
+		self._container = QWidget()
+		self._container.setStyleSheet("background-color: transparent;") 
 		
-		self.flow_layout = FlowLayout(self.container)
+		self._flow_layout = FlowLayout(self._container)
 		
-		self.setWidget(self.container)
+		self.setWidget(self._container)
 
 	def init_filter(self, filters: list[str]):
+		"""Инициализирует фильтры поля фильтрации.
+
+		Args:
+			filters: Список имен фильтров.
+		"""
 		for text in filters:
 			btn_id = self._generator[FilterState.NEUTRAL].get_id()
 			btn = FilterButton(index=btn_id, text=text)
@@ -80,26 +125,39 @@ class FilterField(QScrollArea):
 			self._filter[FilterState.NEUTRAL][btn_id] = btn
 			self._all_btn.append(btn)
 			
-			self.flow_layout.addWidget(btn, 0, 0)
+			self._flow_layout.addWidget(btn, 0, 0)
 
 	def _reposition_buttons(self):
+		"""Перерасчитывает положение кнопок.
+
+		Проводит адаптивный перерасчет положения кнопок при изменении размера поля фильтрации.
+		"""
 		padding = self._coordinate.filter_btn_padding
 		x_cor = padding
 		y_cor = padding
 		max_width = self.viewport().width()
 
 		for btn in self._all_btn:
-			self.flow_layout.update_item_position(btn, x_cor, y_cor)
+			self._flow_layout.update_item_position(btn, x_cor, y_cor)
 
 			x_cor += btn.width() + padding
 			if x_cor + btn.width() + padding > max_width:
 				x_cor = padding
 				y_cor += btn.height() + padding
 
-		self.flow_layout.activate()
-		self.container.adjustSize()
+		self._flow_layout.activate()
+		self._container.adjustSize()
 
 	def filter_changed(self, index: int, state: FilterState):
+		"""Фиксирует изменение состояния фильтра.
+
+		Фиксирует изменение состояния фильтра во внутренних списках и перераспределяет уникальные
+		идентификаторы измененного фильтра в предыдущем и новом списках.
+
+		Args:
+			index: Текущий идентификатор в списке фильтров текущего состояния.
+			state: Текущее состояние фильтра.
+		"""
 		btn_state = FilterState((state + 1) % 3)
 		btn_id = self._generator[btn_state].get_id()
 
@@ -110,6 +168,11 @@ class FilterField(QScrollArea):
 		self._generator[state].release_id(index)
 
 	def clear_filter(self):
+		"""Сбрасывает состояние всех фильтров в нейтральное.
+
+		Сбрасывает состояние всех фильтров в нейтральное и перераспределяет уникальные
+		идентификаторы измененных фильтров в предыдущем и нейтральном списках.
+		"""
 		for key in list(self._filter[FilterState.ENABLE].keys()):
 			btn_id = self._generator[FilterState.NEUTRAL].get_id()
 			self._filter[FilterState.NEUTRAL][btn_id] = self._filter[FilterState.ENABLE][key]
@@ -129,12 +192,27 @@ class FilterField(QScrollArea):
 			self._generator[FilterState.DISABLE].release_id(key)
 
 	def get_neutral_filter(self):
+		"""Возвращает список нейтральных фильтров.
+
+		Returns:
+			Список фильтров нейтральных на данный момент.
+		"""
 		return [tag.text() for tag in list(self._filter[FilterState.NEUTRAL].values())]
 	
 	def get_disable_filter(self):
+		"""Возвращает список не активных фильтров.
+
+		Returns:
+			Список фильтров не активных на данный момент.
+		"""
 		return [tag.text() for tag in list(self._filter[FilterState.DISABLE].values())]
 	
 	def get_enable_filter(self):
+		"""Возвращает список активных фильтров.
+
+		Returns:
+			Список фильтров активных на данный момент.
+		"""
 		return [tag.text() for tag in list(self._filter[FilterState.ENABLE].values())]
 
 	def resizeEvent(self, event):
