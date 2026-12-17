@@ -42,8 +42,11 @@ class SearchLine(QWidget):
 		self.main_layout.addWidget(self.btn_clear_sort, 10, 15, align_right=True)
 		self.main_layout.addWidget(self.btn_search, 40, 15, align_right=True)
 
-	def clear_sort(self):
+	def clear_sort_text(self):
 		self.search_input.clear()
+
+	def get_sort_text(self):
+		return self.search_input.text()
 	
 	def update_theme(self):
 		self.setStyleSheet(f'''

@@ -57,7 +57,11 @@ class MovieMenu(QWidget):
 		#region Область поисковой строки
 		search_line_widget = SearchLine(width=600, height=50)
 		search_line_widget.init_content()
-		search_line_widget.btn_clear_sort.clicked.connect(lambda: self._clear_sort(search_line_widget.clear_sort, hashtag_choice_widget.filter_field.clear_filter))
+		search_line_widget.btn_clear_sort.clicked.connect(lambda: self._clear_sort(search_line_widget.clear_sort_text,
+		                                                                           hashtag_choice_widget.filter_field.clear_filter))
+		search_line_widget.btn_search.clicked.connect(lambda: self._accept_sort(search_line_widget.get_sort_text(),
+		                                                                        hashtag_choice_widget.filter_field.get_disable_filter(),
+																				hashtag_choice_widget.filter_field.get_enable_filter()))
 		#endregion
 		
 		#region Область размера иконок
@@ -92,6 +96,14 @@ class MovieMenu(QWidget):
 	def _clear_sort(self, clear_search: function, clear_hashtag: function):
 		clear_search()
 		clear_hashtag()
+
+	def _accept_sort(self, filter_text: str, filter_disable_tag: list, filter_enable_tag: list):
+		print('___TEXT___')
+		print(filter_text)
+		print('___DISABLE TAGS___')
+		print(filter_disable_tag)
+		print('___ENABLE TAGS___')
+		print(filter_enable_tag)
 	
 	def update_theme(self):
 		self.setStyleSheet(f'''

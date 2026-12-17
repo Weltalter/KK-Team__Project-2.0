@@ -128,6 +128,15 @@ class FilterField(QScrollArea):
 			del self._filter[FilterState.DISABLE][key]
 			self._generator[FilterState.DISABLE].release_id(key)
 
+	def get_neutral_filter(self):
+		return [tag.text() for tag in list(self._filter[FilterState.NEUTRAL].values())]
+	
+	def get_disable_filter(self):
+		return [tag.text() for tag in list(self._filter[FilterState.DISABLE].values())]
+	
+	def get_enable_filter(self):
+		return [tag.text() for tag in list(self._filter[FilterState.ENABLE].values())]
+
 	def resizeEvent(self, event):
 		super().resizeEvent(event)
 		self._reposition_buttons()
