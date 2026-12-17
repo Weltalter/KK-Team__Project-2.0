@@ -7,8 +7,19 @@ from Code.Utils.Constants.coordinate import Coordinate
 from Code.Utils.Constants.setting import Setting
 
 
-class RoundedTextButton(QPushButton):
+class TextButton(QPushButton):
+	"""Элемент UI. Кнопка с текстом."""
 	def __init__(self, width: int = 20, height: int = 20, radius: int = 0, border_flag: bool = False, font_size: int = 14, parent=None):
+		"""Инициализирует кнопку с текстом.
+
+		Args:
+			width: Ширина кнопки.
+			height: Высота кнопки.
+			radius: Радиус скругления кнопки.
+			border_flag: Флаг наличия границы кнопки.
+			font_size: Размер шрифта.
+			parent: Родительский элемент кнопки.
+		"""
 		super().__init__(parent=parent)
 		self.setFixedSize(width, height)
 		self.radius = radius
@@ -25,10 +36,20 @@ class RoundedTextButton(QPushButton):
 		self._pressed_color = None
 
 	def set_text(self, text: str = ''):
+		"""Назначает кнопке текст.
+
+		Args:
+			text: Новый текст кнопки.
+		"""
 		self.setText(text)
 		self._update_style()
 
 	def set_color(self, color: str = '#000000'):
+		"""Назначает кнопке фоновый цвет.
+
+		Args:
+			text: Новый фоновый цвет кнопки.
+		"""
 		self._current_color = color
 		self._base_color = color
 		self._hover_color = MathScripts.adjust_brightness(self._base_color, self._setting.hover_color_brightness)
@@ -53,6 +74,7 @@ class RoundedTextButton(QPushButton):
 		painter.end()
 
 	def _update_style(self):
+		"""Обновляет внутренний стиль кнопки."""
 		self.setStyleSheet(f"""
 			QPushButton {{
 				background-color: {self._current_color};
