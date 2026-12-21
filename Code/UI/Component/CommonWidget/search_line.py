@@ -12,7 +12,20 @@ from Code.UI.Component.CommonWidget.flow_layout import FlowLayout
 
 
 class SearchLine(QWidget):
+	"""Элемент UI. Поисковая строки с кнопками поиска и сброса фильтров.
+	
+	Attributes:
+		search_input: Элемент UI. Виджет поисковой строки.
+		btn_clear_sort: Элемент UI. Кнопка очистки фильтров.
+		btn_search: Элемент UI. Кнопка применения фильтров с поиском.
+	"""
 	def __init__(self, width: int = None, height: int = None):
+		"""Инициализирует поисковую строку.
+
+		Args:
+			width: Ширина кнопки.
+			height: Высота кнопки.
+		"""
 		super().__init__()
 		self._coordinate = Coordinate()
 		self._message = Message()
@@ -23,12 +36,18 @@ class SearchLine(QWidget):
 			self.setFixedHeight(height)
 		
 		
-		self.main_layout = FlowLayout(self)
+		self._main_layout = FlowLayout(self)
 		self.search_input = QLineEdit()
 		self.btn_clear_sort = TextButton(25, 25, 12, True, 12) # TODO: Поменять на иконки
 		self.btn_search = TextButton(25, 25, 12, True, 12) # TODO: Поменять на иконки
 
 	def init_content(self):
+		"""Инициализирует внутренние элементы UI.
+		
+		- Поисковая строка.
+		- Кнопка сброса фильтров.
+		- Кнопка применения фильтров и поиска.
+		"""
 		self.search_input.setObjectName("SearchImput")
 
 		self.search_input.setFont(Fnt.shantell_sans(14))
@@ -38,17 +57,20 @@ class SearchLine(QWidget):
 		self.btn_clear_sort.set_text('1')
 		self.btn_search.set_text('2')
 
-		self.main_layout.addWidget(self.search_input, 5, 5, fill_width=True, fill_height=True)
-		self.main_layout.addWidget(self.btn_clear_sort, 10, 15, align_right=True)
-		self.main_layout.addWidget(self.btn_search, 40, 15, align_right=True)
+		self._main_layout.addWidget(self.search_input, 5, 5, fill_width=True, fill_height=True)
+		self._main_layout.addWidget(self.btn_clear_sort, 10, 15, align_right=True)
+		self._main_layout.addWidget(self.btn_search, 40, 15, align_right=True)
 
 	def clear_sort_text(self):
+		"""Очищает текстовое содержимое поисковой строки."""
 		self.search_input.clear()
 
 	def get_sort_text(self):
+		"""Возвращает текстовое содержимое поисковой строки."""
 		return self.search_input.text()
 	
 	def update_theme(self):
+		"""Обвноление темы элемента UI."""
 		self.setStyleSheet(f'''
 			#SearchImput {{
 				background-color: #2b2b2b;
