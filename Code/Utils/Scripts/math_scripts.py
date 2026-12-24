@@ -4,6 +4,11 @@ from PyQt6.QtGui import QPixmap, QPainter, QColor
 
 
 class MathScripts:
+	"""Библиотека скриптов.
+
+	Класс статических математических методов, которые могут потребоваться
+	в разных ситуациях частых математических преобразований.
+	"""
 	@staticmethod
 	def get_windows_scale_factor() -> float:
 		"""Возвращает масштаб основного экрана Windows в виде float (например, 1.25 для 125%)."""
@@ -15,14 +20,20 @@ class MathScripts:
 
 	@staticmethod
 	def coordinate_scaling(*args: int) -> tuple[int, ...]:
+		"""Возвращает размеры и координаты с учетом масштаба экрана.
+		
+		Args:
+			*args: Перечисление значений требующих масштабирования.
+		"""
 		return tuple(int(x / MathScripts.get_windows_scale_factor()) for x in args)
 
 	@staticmethod
 	def adjust_brightness(hex_color: str, factor: float) -> str:
-		"""
-		Изменяет яркость HEX-цвета.
-		:param hex_color: Строка вида '#3498db' или '3498db'
-		:param factor: Коэффициент яркости (например, 0.9 для затемнения на 10%, 1.2 для осветления)
+		"""Возвращает цвет с отредактированной яркостью.
+
+		Args:
+			hex_color: Строка вида '#3498db' или '3498db'
+			factor: Коэффициент яркости (например, 0.9 для затемнения на 10%, 1.2 для осветления)
 		"""
 		hex_color = hex_color.lstrip('#')
 		r, g, b = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
@@ -37,7 +48,15 @@ class MathScripts:
 
 	@staticmethod
 	def pixmap_brightness(pixmap: QPixmap, factor: float) -> QPixmap:
-		"""Программно затемняет картинку, рисуя поверх неё черный полупрозрачный слой."""
+		"""Возвращает изображение с отредактированной яркостью.
+
+		Поверх изображения рисуется полупрозрачный черный слой, который и дает
+		эффект затемнения или осветления.
+
+		Args:
+			pixmap: Изображение в формате QPixmap
+			factor: Коэффициент яркости (например, 0.9 для затемнения на 10%, 1.2 для осветления)
+		"""
 		result = QPixmap(pixmap)
 		painter = QPainter(result)
 		
