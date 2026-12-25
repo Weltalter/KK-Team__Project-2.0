@@ -1,8 +1,11 @@
+import os
+import shutil
+import tempfile
 import json
 import logging
 from pathlib import Path
 from typing import Any
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, TypeAdapter, ValidationError
 from Code.Utils.Patterns.singleton_meta import MetaSingleton
 from Code.Utils.samples import *
 from Code.Utils.Scripts.id_generator import IdGenerator
@@ -16,53 +19,106 @@ class LibraryActions(PropertyTracker):
 		super().__init__(*args, **kwargs)
 		super().__setattr__('_id_generator', IdGenerator())
 
-	def export_data(self, file_path: str = None):
+	def export_data(self, file_path: str = None, create_backup: bool = True) -> bool:
+		"""Атомарно сохраняет данные библиотеки в JSON с опциональным созданием .bak копии."""
 		if not self._is_changed:
 			logging.info(f'Библиотека "{self.__class__.__name__}": Изменений нет, экспорт отменен')
-			return
-		
+			return True
+
 		if file_path is None:
 			file_path = f'{self.__class__.__name__}.txt'
-		
-		logging.info(f'Библиотека "{self.__class__.__name__}": Экспорт данных в {file_path}...')
-		json_data = self.model_dump_json()
 
-		with open(file_path, "w", encoding="utf-8") as f:
-			f.write(json_data)
+		target_path = Path(file_path).resolve()
+		target_path.parent.mkdir(parents=True, exist_ok=True)
+		backup_path = target_path.with_suffix(target_path.suffix + '.bak')
 
-		self._is_changed = False
-		logging.info(f'Библиотека "{self.__class__.__name__}": Экспорт данных завершен')
+		logging.info(f'Библиотека "{self.__class__.__name__}": Экспорт данных в {target_path}...')
+
+		try:
+			json_data = self.model_dump_json(indent=4)
+
+			if create_backup and target_path.exists() and target_path.stat().st_size > 0:
+				shutil.copy2(target_path, backup_path)
+
+			with tempfile.NamedTemporaryFile(
+				mode="w",
+				dir=target_path.parent,
+				prefix=f".{target_path.stem}_",
+				suffix=".tmp",
+				delete=False,
+				encoding="utf-8"
+			) as tmp_file:
+				tmp_file.write(json_data)
+				temp_path = Path(tmp_file.name)
+
+			os.replace(temp_path, target_path)
+
+			self._is_changed = False
+			logging.info(f'Библиотека "{self.__class__.__name__}": Экспорт данных успешно завершен')
+			return True
+
+		except Exception as e:
+			logging.error(f'Библиотека "{self.__class__.__name__}": Ошибка при экспорте данных: {e}')
+			if 'temp_path' in locals() and temp_path.exists():
+				try:
+					temp_path.unlink()
+				except OSError:
+					pass
+			return False
 
 	def import_data(self, file_path: str = None):
+		"""Загружает данные из JSON. При повреждении основного файла пытается восстановиться из .bak."""
 		if file_path is None:
 			file_path = f'{self.__class__.__name__}.txt'
-		
-		logging.info(f'Библиотека "{self.__class__.__name__}": Импорт данных из {file_path}...')
-		
-		path = Path(file_path)
-		if not path.exists() or path.stat().st_size == 0:
-			logging.info(f'Библиотека "{self.__class__.__name__}": Не найден файл для импорта')
-			return None
 
-		with open(file_path, "r", encoding="utf-8") as f:
-			json_data = f.read()
+		target_path = Path(file_path).resolve()
+		backup_path = target_path.with_suffix(target_path.suffix + '.bak')
 
-		raw_data = json.loads(json_data)
-		objects_type = self.__class__.model_fields['objects'].annotation
-		adapter = TypeAdapter(objects_type)
+		logging.info(f'Библиотека "{self.__class__.__name__}": Импорт данных из {target_path}...')
 
-		self._ignore_changes = True
-		try:
-			self.objects = adapter.validate_python(raw_data.get('objects', {}))
-			for sample in self.objects.values():
-				sample.bind_to_library(self.__class__)
-			self._id_generator.sync_with_ids(self.objects.keys())
-		finally:
-			self._ignore_changes = False
+		candidates = [target_path]
+		if backup_path.exists():
+			candidates.append(backup_path)
 
-		self._is_changed = False
-		logging.info(f'Библиотека "{self.__class__.__name__}": Импорт данных завершен')
-		return self
+		for current_path in candidates:
+			if not current_path.exists() or current_path.stat().st_size == 0:
+				continue
+
+			try:
+				with open(current_path, "r", encoding="utf-8") as f:
+					raw_data = json.load(f)
+
+				if not isinstance(raw_data, dict) or 'objects' not in raw_data:
+					logging.error(f'Библиотека "{self.__class__.__name__}": В файле {current_path} отсутствует корневой ключ "objects"')
+					continue
+
+				objects_type = self.__class__.model_fields['objects'].annotation
+				adapter = TypeAdapter(objects_type)
+
+				self._ignore_changes = True
+				try:
+					self.objects = adapter.validate_python(raw_data['objects'])
+					for sample in self.objects.values():
+						sample.bind_to_library(self.__class__)
+					self._id_generator.sync_with_ids(self.objects.keys())
+				finally:
+					self._ignore_changes = False
+
+				self._is_changed = False
+
+				if current_path == backup_path:
+					logging.warning(f'Библиотека "{self.__class__.__name__}": Данные восстановлены из резервной копии {backup_path}')
+					self._is_changed = True
+				else:
+					logging.info(f'Библиотека "{self.__class__.__name__}": Импорт данных завершен')
+
+				return self
+
+			except (json.JSONDecodeError, ValidationError, ValueError, OSError) as e:
+				logging.error(f'Библиотека "{self.__class__.__name__}": Ошибка чтения/валидации файла {current_path}: {e}')
+
+		logging.warning(f'Библиотека "{self.__class__.__name__}": Не удалось загрузить данные (файлы отсутствуют или повреждены)')
+		return None
 
 	def add(self, sample: BaseSample):
 		sample._ignore_changes = True
