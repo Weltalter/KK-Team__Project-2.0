@@ -1,3 +1,4 @@
+from typing import Callable
 from PyQt6.QtWidgets import (
 	QWidget,
 	QHBoxLayout,
@@ -93,7 +94,7 @@ class MovieMenu(QWidget):
 		if self._element_view_mode != new_mode:
 			self._element_view_mode = new_mode
 
-	def _clear_sort(self, clear_search: function, clear_hashtag: function):
+	def _clear_sort(self, clear_search: Callable, clear_hashtag: Callable):
 		clear_search()
 		clear_hashtag()
 
