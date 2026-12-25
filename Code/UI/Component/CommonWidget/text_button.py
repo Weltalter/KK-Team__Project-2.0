@@ -106,6 +106,12 @@ class TextButton(QPushButton):
 
 	def mouseReleaseEvent(self, event):
 		super().mouseReleaseEvent(event)
-		if self._hover_color:
+		if self.underMouse() and self._hover_color:
 			self._current_color = self._hover_color
+			self._update_style()
+	
+	def hideEvent(self, event):
+		super().hideEvent(event)
+		if self._base_color:
+			self._current_color = self._base_color
 			self._update_style()

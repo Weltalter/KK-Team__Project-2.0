@@ -164,6 +164,12 @@ class IconButton(QPushButton):
 
 	def mouseReleaseEvent(self, event):
 		super().mouseReleaseEvent(event)
-		if self._hover_pixmap:
+		if self.underMouse() and self._hover_pixmap:
 			self._current_pixmap = self._hover_pixmap
+			self.update()
+	
+	def hideEvent(self, event):
+		super().hideEvent(event)
+		if self._base_pixmap:
+			self._current_pixmap = self._base_pixmap
 			self.update()
