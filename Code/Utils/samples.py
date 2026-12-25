@@ -1,56 +1,39 @@
-import inspect
-from typing import Any
 from pathlib import Path
 from datetime import time, date
 from abc import ABC, abstractmethod
 from pydantic import BaseModel, model_validator
 from typing_extensions import Self
+from Code.Utils.Patterns.property_tracker import PropertyTracker
 from Code.Utils.Constants.enum import *
 
 
-class BaseSample(BaseModel, ABC):
+class BaseSample(PropertyTracker, BaseModel, ABC):
 	sample_id: int = None
 
 	def __init__(self, *args, **kwargs):
-		object.__setattr__(self, '_library_cls', None)
+		super().__setattr__('_library_cls', None)
 		super().__init__(*args, **kwargs)
+		super().__setattr__('_is_changed', False)
 
 	def bind_to_library(self, library_class):
-		object.__setattr__(self, '_library_cls', library_class)
+		super().__setattr__('_library_cls', library_class)
+
+	def on_property_changed(self, name: str, old_value, new_value) -> None:
+		if self._library_cls:
+			self._library_cls().notify_changed()
 
 	@model_validator(mode="after")
 	def _run_custom_validation(self) -> Self:
-		self.post_init_logic()
+		self._ignore_changes = True
+		try:
+			self.post_init_logic()
+		finally:
+			self._ignore_changes = False
 		return self
 
 	@abstractmethod
 	def post_init_logic(self) -> None:
 		pass
-
-	def __setattr__(self, name: str, value: Any) -> None:
-		is_internal = False
-		frame = inspect.currentframe()
-		try:
-			while frame:
-				func_name = frame.f_code.co_name
-				if func_name in ('__init__', '_run_custom_validation', 'post_init_logic', 'model_validate_json'):
-					is_internal = True
-					break
-				frame = frame.f_back
-		finally:
-			del frame
-
-		if not is_internal:
-			current_value = self.__dict__.get(name, None)
-			if current_value != value:
-				super().__setattr__(name, value)
-				
-				if self._library_cls:
-					library_instance = self._library_cls()
-					library_instance.notify_changed()
-				return
-
-		super().__setattr__(name, value)
 
 class ApplicationSample(BaseSample):
 	title: str = ''
@@ -177,6 +160,6 @@ class AccountSample(BaseSample):
 		past_records = library_instance.find_by_criteria(criteria)
 
 		if past_records and past_records[0].meter is not None:
-			self.__dict__['dif_meter'] = self.meter - past_records[0].meter
+			self.dif_meter = self.meter - past_records[0].meter
 		else:
-			self.__dict__['dif_meter'] = 0
+			self.dif_meter = 0

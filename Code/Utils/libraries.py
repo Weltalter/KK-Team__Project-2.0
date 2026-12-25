@@ -11,14 +11,13 @@ from Code.Utils.Scripts.id_generator import IdGenerator
 class LibrarySingletonMeta(type(BaseModel), MetaSingleton):
 	pass
 
-class LibraryActions:
+class LibraryActions(PropertyTracker):
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
-		object.__setattr__(self, '_id_generator', IdGenerator())
-		object.__setattr__(self, 'is_changed', False)
+		super().__setattr__('_id_generator', IdGenerator())
 
 	def export_data(self, file_path: str = None):
-		if not getattr(self, 'is_changed', False):
+		if not self._is_changed:
 			logging.info(f'Библиотека "{self.__class__.__name__}": Изменений нет, экспорт отменен')
 			return
 		
@@ -31,7 +30,7 @@ class LibraryActions:
 		with open(file_path, "w", encoding="utf-8") as f:
 			f.write(json_data)
 
-		object.__setattr__(self, 'is_changed', False)
+		self._is_changed = False
 		logging.info(f'Библиотека "{self.__class__.__name__}": Экспорт данных завершен')
 
 	def import_data(self, file_path: str = None):
@@ -51,33 +50,40 @@ class LibraryActions:
 		raw_data = json.loads(json_data)
 		objects_type = self.__class__.model_fields['objects'].annotation
 		adapter = TypeAdapter(objects_type)
-		self.objects = adapter.validate_python(raw_data.get('objects', {}))
 
-		for sample in self.objects.values():
-			sample.bind_to_library(self.__class__)
+		self._ignore_changes = True
+		try:
+			self.objects = adapter.validate_python(raw_data.get('objects', {}))
+			for sample in self.objects.values():
+				sample.bind_to_library(self.__class__)
+			self._id_generator.sync_with_ids(self.objects.keys())
+		finally:
+			self._ignore_changes = False
 
-		self._id_generator.sync_with_ids(self.objects.keys())
-
-		object.__setattr__(self, 'is_changed', False)
+		self._is_changed = False
 		logging.info(f'Библиотека "{self.__class__.__name__}": Импорт данных завершен')
 		return self
 
 	def add(self, sample: BaseSample):
-		sample.sample_id = self._id_generator.get_id()
-		sample.bind_to_library(self.__class__)
-		self.objects[sample.sample_id] = sample
+		sample._ignore_changes = True
+		try:
+			sample.sample_id = self._id_generator.get_id()
+			sample.bind_to_library(self.__class__)
+		finally:
+			sample._ignore_changes = False
 
-		object.__setattr__(self, 'is_changed', True)
+		self.objects[sample.sample_id] = sample
+		self._is_changed = True
 
 	def remove(self, sample_id: int):
 		self._id_generator.release_id(sample_id)
 		removed = self.objects.pop(sample_id, None)
 		if removed:
-			object.__setattr__(self, 'is_changed', True)
+			self._is_changed = True
 		return removed
 
 	def notify_changed(self):
-		object.__setattr__(self, 'is_changed', True)
+		self._is_changed = True
 
 	def find_by_criteria(self, criteria: dict[str, Any]) -> list[BaseSample]:
 		if not criteria:
@@ -109,26 +115,26 @@ class LibraryActions:
 
 		return matched_samples
 
-class ApplicationLibrary(BaseModel, LibraryActions, metaclass=LibrarySingletonMeta):
+class ApplicationLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
 	objects: dict[int, ApplicationSample] = {}
 
-class BookLibrary(BaseModel, LibraryActions, metaclass=LibrarySingletonMeta):
+class BookLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
 	objects: dict[int, BookSample] = {}
 
-class GameLibrary(BaseModel, LibraryActions, metaclass=LibrarySingletonMeta):
+class GameLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
 	objects: dict[int, GameSample] = {}
 
-class MedicineLibrary(BaseModel, LibraryActions, metaclass=LibrarySingletonMeta):
+class MedicineLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
 	objects: dict[int, MedicineSample] = {}
 
-class MovieLibrary(BaseModel, LibraryActions, metaclass=LibrarySingletonMeta):
+class MovieLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
 	objects: dict[int, MovieSample] = {}
 
-class RecipeLibrary(BaseModel, LibraryActions, metaclass=LibrarySingletonMeta):
+class RecipeLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
 	objects: dict[int, RecipeSample] = {}
 
-class WebsiteLibrary(BaseModel, LibraryActions, metaclass=LibrarySingletonMeta):
+class WebsiteLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
 	objects: dict[int, WebsiteSample] = {}
 
-class AccountLibrary(BaseModel, LibraryActions, metaclass=LibrarySingletonMeta):
+class AccountLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
 	objects: dict[int, AccountSample] = {}
