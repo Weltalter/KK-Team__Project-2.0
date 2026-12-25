@@ -1,24 +1,20 @@
+import json
 import logging
 from pathlib import Path
-from pydantic import BaseModel
-from pydantic._internal._model_construction import ModelMetaclass
+from typing import Any
+from pydantic import BaseModel, TypeAdapter
+from Code.Utils.Patterns.singleton_meta import MetaSingleton
 from Code.Utils.samples import *
 from Code.Utils.Scripts.id_generator import IdGenerator
 
 
-class LibrarySingletonMeta(ModelMetaclass):
-	_instances = {}
+class LibrarySingletonMeta(type(BaseModel), MetaSingleton):
+	pass
 
-	def __call__(cls, *args, **kwargs):
-		if cls not in cls._instances:
-			cls._instances[cls] = super().__call__(*args, **kwargs)
-		return cls._instances[cls]
-
-class LibraryActions():
-	_id_generator: IdGenerator = IdGenerator()
-
+class LibraryActions:
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
+		object.__setattr__(self, '_id_generator', IdGenerator())
 		object.__setattr__(self, 'is_changed', False)
 
 	def export_data(self, file_path: str = None):
@@ -52,13 +48,19 @@ class LibraryActions():
 		with open(file_path, "r", encoding="utf-8") as f:
 			json_data = f.read()
 
-		imported_library = self.model_validate_json(json_data)
+		raw_data = json.loads(json_data)
+		objects_type = self.__class__.model_fields['objects'].annotation
+		adapter = TypeAdapter(objects_type)
+		self.objects = adapter.validate_python(raw_data.get('objects', {}))
 
-		for sample in imported_library.objects.values():
+		for sample in self.objects.values():
 			sample.bind_to_library(self.__class__)
-			
+
+		self._id_generator.sync_with_ids(self.objects.keys())
+
+		object.__setattr__(self, 'is_changed', False)
 		logging.info(f'Библиотека "{self.__class__.__name__}": Импорт данных завершен')
-		return imported_library
+		return self
 
 	def add(self, sample: BaseSample):
 		sample.sample_id = self._id_generator.get_id()

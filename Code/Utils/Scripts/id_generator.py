@@ -1,3 +1,6 @@
+from typing import Iterable
+
+
 class IdGenerator:
 	"""Библиотека скриптов.
 
@@ -27,3 +30,18 @@ class IdGenerator:
 			element_id: Идентификатор, который требуется освободить.
 		"""
 		self.free_ids.add(element_id)
+
+	def sync_with_ids(self, existing_ids: Iterable[int]):
+		"""Синхронизирует состояние генератора с набором уже занятых ID.
+		
+		Args:
+			existing_ids: Существующие идентификаторы.
+		"""
+		ids_set = set(existing_ids)
+		if not ids_set:
+			self.highest_id = 0
+			self.free_ids.clear()
+			return
+
+		self.highest_id = max(ids_set)
+		self.free_ids = set(range(1, self.highest_id + 1)) - ids_set
