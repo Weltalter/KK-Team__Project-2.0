@@ -12,9 +12,11 @@ from Code.Utils.Scripts.id_generator import IdGenerator
 
 
 class LibrarySingletonMeta(type(BaseModel), MetaSingleton):
+	"""Метакласс синглтон сборника с функционалом базового класса pydantic."""
 	pass
 
 class LibraryActions(PropertyTracker):
+	"""Класс действий, которыми могут оперировать все сборники."""
 	_is_changed: bool = PrivateAttr(default=False)
 	_ignore_changes: bool = PrivateAttr(default=False)
 	_id_generator: IdGenerator = PrivateAttr(default_factory=IdGenerator)
@@ -24,7 +26,12 @@ class LibraryActions(PropertyTracker):
 		super().__setattr__('_id_generator', IdGenerator())
 
 	def export_data(self, file_path: str = None, create_backup: bool = True) -> bool:
-		"""Атомарно сохраняет данные библиотеки в JSON с опциональным созданием .bak копии."""
+		"""Атомарно сохраняет данные библиотеки в JSON с опциональным созданием .bak копии.
+		
+		Args:
+			file_path: Путь сохранения json файла.
+			create_backup: Флаг необходимости бэкапа.
+		"""
 		if not self._is_changed:
 			logging.info(f'Библиотека "{self.__class__.__name__}": Изменений нет, экспорт отменен')
 			return True
@@ -71,7 +78,11 @@ class LibraryActions(PropertyTracker):
 			return False
 
 	def import_data(self, file_path: str = None):
-		"""Загружает данные из JSON. При повреждении основного файла пытается восстановиться из .bak."""
+		"""Загружает данные из JSON. При повреждении основного файла пытается восстановиться из .bak.
+		
+		Args:
+			file_path: Путь загрузки json файла.
+		"""
 		if file_path is None:
 			file_path = f'{self.__class__.__name__}.txt'
 
@@ -125,6 +136,11 @@ class LibraryActions(PropertyTracker):
 		return None
 
 	def add(self, sample: BaseSample):
+		"""Добавляет новую запись в сборник.
+		
+		Args:
+			sample: Запись, которую необходимо добавить.
+		"""
 		sample._ignore_changes = True
 		try:
 			sample.sample_id = self._id_generator.get_id()
@@ -136,6 +152,11 @@ class LibraryActions(PropertyTracker):
 		self._is_changed = True
 
 	def remove(self, sample_id: int):
+		"""Удаляет запись из сборника.
+		
+		Args:
+			sample_id: Идентификатор записи, которую необходимо удалить.
+		"""
 		self._id_generator.release_id(sample_id)
 		removed = self.objects.pop(sample_id, None)
 		if removed:
@@ -143,9 +164,15 @@ class LibraryActions(PropertyTracker):
 		return removed
 
 	def notify_changed(self):
+		"""Поднимает флаг изменения внутренней записи."""
 		self._is_changed = True
 
 	def find_by_criteria(self, criteria: dict[str, Any]) -> list[BaseSample]:
+		"""Поиск записей по списку критериев.
+		
+		Args:
+			criteria: Словарь критериев поиска.
+		"""
 		if not criteria:
 			return list(self.objects.values())
 
@@ -176,25 +203,33 @@ class LibraryActions(PropertyTracker):
 		return matched_samples
 
 class ApplicationLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
+	"""Сборник приложений."""
 	objects: dict[int, ApplicationSample] = {}
 
 class BookLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
+	"""Сборник книг."""
 	objects: dict[int, BookSample] = {}
 
 class GameLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
+	"""Сборник игр."""
 	objects: dict[int, GameSample] = {}
 
 class MedicineLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
+	"""Сборник медицинских препаратов."""
 	objects: dict[int, MedicineSample] = {}
 
 class MovieLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
+	"""Сборник фильмов."""
 	objects: dict[int, MovieSample] = {}
 
 class RecipeLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
+	"""Сборник рецептов."""
 	objects: dict[int, RecipeSample] = {}
 
 class WebsiteLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
+	"""Сборник сайтов."""
 	objects: dict[int, WebsiteSample] = {}
 
 class AccountLibrary(LibraryActions, BaseModel, metaclass=LibrarySingletonMeta):
+	"""Сборник счетов."""
 	objects: dict[int, AccountSample] = {}
