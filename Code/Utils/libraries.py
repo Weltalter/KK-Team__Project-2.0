@@ -5,7 +5,7 @@ import json
 import logging
 from pathlib import Path
 from typing import Any
-from pydantic import BaseModel, TypeAdapter, ValidationError
+from pydantic import BaseModel, PrivateAttr, TypeAdapter, ValidationError
 from Code.Utils.Patterns.singleton_meta import MetaSingleton
 from Code.Utils.samples import *
 from Code.Utils.Scripts.id_generator import IdGenerator
@@ -15,6 +15,10 @@ class LibrarySingletonMeta(type(BaseModel), MetaSingleton):
 	pass
 
 class LibraryActions(PropertyTracker):
+	_is_changed: bool = PrivateAttr(default=False)
+	_ignore_changes: bool = PrivateAttr(default=False)
+	_id_generator: IdGenerator = PrivateAttr(default_factory=IdGenerator)
+	
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
 		super().__setattr__('_id_generator', IdGenerator())
