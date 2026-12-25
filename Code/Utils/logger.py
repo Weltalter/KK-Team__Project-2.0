@@ -25,7 +25,7 @@ class Logger():
 		file_name = f'Logs/{datetime.now().strftime("%d.%m.%Y_%H-%M-%S.log")}'
 		handlers = [
 			logging.FileHandler(file_name, encoding="utf-8"),
-			#logging.StreamHandler()
+			logging.StreamHandler()
 		]
 
 		for handler in handlers:
@@ -47,5 +47,5 @@ class Logger():
 				for i in range(count_to_delete):
 					os.remove(files[i])
 		except Exception as e:
-			print(f"Ошибка при очистке старых логов: {e}")
+			logging.info(f'Ошибка при очистке старых логов: {e}')
 		
