@@ -56,9 +56,18 @@ class TextButton(QPushButton):
 		self._pressed_color = MathScripts.adjust_brightness(self._base_color, self._setting.pressed_color_brightness)
 		self._update_style()
 
-	def paintEvent(self, event):
-		super().paintEvent(event)
+	def _update_style(self):
+		"""Обновляет внутренний стиль кнопки."""
+		self.setStyleSheet(f"""
+			QPushButton {{
+				background-color: transparent;
+				color: {Clr.font()};
+				border: none;
+				padding: {self._coordinate.button_margin}px;
+			}}
+		""")
 
+	def paintEvent(self, event):
 		painter = QPainter(self)
 		painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
@@ -66,24 +75,22 @@ class TextButton(QPushButton):
 		path = QPainterPath()
 		path.addRoundedRect(rect, self.radius, self.radius)
 
+		if self._current_color:
+			painter.fillPath(path, QColor(self._current_color))
+
+		painter.end()
+
+		super().paintEvent(event)
+
+		painter = QPainter(self)
+		painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
 		if self._border_flag:
 			pen = QPen(QColor(Clr.main_brd()), 2)
 			painter.setPen(pen)
 			painter.drawPath(path)
 
 		painter.end()
-
-	def _update_style(self):
-		"""Обновляет внутренний стиль кнопки."""
-		self.setStyleSheet(f"""
-			QPushButton {{
-				background-color: {self._current_color};
-				color: {Clr.font()};
-				border: none;
-				border-radius: {self.radius}px;
-				padding: {self._coordinate.button_margin}px;
-			}}
-		""")
 
 	def enterEvent(self, event):
 		super().enterEvent(event)
