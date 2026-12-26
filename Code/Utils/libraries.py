@@ -33,7 +33,7 @@ class LibraryActions(PropertyTracker):
 			save_dir = Pth(__file__).resolve().parent.parent / save_dir
 		return save_dir / f'{self.__class__.__name__}.txt'
 
-	def export_data(self, create_backup: bool = True) -> bool:
+	def save_data(self, create_backup: bool = True) -> bool:
 		"""Атомарно сохраняет данные библиотеки в JSON с опциональным созданием .bak копии.
 		
 		Args:
@@ -81,7 +81,7 @@ class LibraryActions(PropertyTracker):
 					pass
 			return False
 
-	def import_data(self):
+	def load_data(self):
 		"""Загружает данные из JSON. При повреждении основного файла пытается восстановиться из .bak.
 		
 		Args:

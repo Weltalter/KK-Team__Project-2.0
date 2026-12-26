@@ -44,28 +44,28 @@ class Runtime(metaclass=MetaSingleton):
 		
 		logging.info('RT: Инициализация библиотек...')
 		self._l_application = ApplicationLibrary()
-		self._l_application.import_data()
+		self._l_application.load_data()
 
 		self._l_book = BookLibrary()
-		self._l_book.import_data()
+		self._l_book.load_data()
 
 		self._l_game = GameLibrary()
-		self._l_game.import_data()
+		self._l_game.load_data()
 
 		self._l_medicine = MedicineLibrary()
-		self._l_medicine.import_data()
+		self._l_medicine.load_data()
 
 		self._l_movie = MovieLibrary()
-		self._l_movie.import_data()
+		self._l_movie.load_data()
 
 		self._l_recipe = RecipeLibrary()
-		self._l_recipe.import_data()
+		self._l_recipe.load_data()
 
 		self._l_website = WebsiteLibrary()
-		self._l_website.import_data()
+		self._l_website.load_data()
 		
 		self._l_account = AccountLibrary()
-		self._l_account.import_data()
+		self._l_account.load_data()
 		logging.info('RT: Инициализация библиотек завершена')
 
 	def run(self):
@@ -79,12 +79,12 @@ class Runtime(metaclass=MetaSingleton):
 		self._setting.save_conf()
 		logging.info('RT: Настройки сохранены')
 
-		self._l_application.export_data()
-		self._l_book.export_data()
-		self._l_game.export_data()
-		self._l_medicine.export_data()
-		self._l_movie.export_data()
-		self._l_recipe.export_data()
-		self._l_website.export_data()
-		self._l_account.export_data()
+		self._l_application.save_data()
+		self._l_book.save_data()
+		self._l_game.save_data()
+		self._l_medicine.save_data()
+		self._l_movie.save_data()
+		self._l_recipe.save_data()
+		self._l_website.save_data()
+		self._l_account.save_data()
 		logging.info('RT: библиотеки сохранены')
