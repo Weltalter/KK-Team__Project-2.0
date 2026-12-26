@@ -81,7 +81,7 @@ class IconButton(QPushButton):
 			painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 			painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
 			
-			padding = 0
+			padding = 1
 			
 			render_rect = QRectF(
 				padding, 
@@ -98,12 +98,15 @@ class IconButton(QPushButton):
 			base = QPixmap(_icon)
 			if base.isNull():
 				return
-		
+
+			dpr = self.devicePixelRatioF()
 			base = base.scaled(
-				self.size(), 
+				int(self.width() * dpr),
+				int(self.height() * dpr),
 				Qt.AspectRatioMode.IgnoreAspectRatio,
 				Qt.TransformationMode.SmoothTransformation
 			)
+			base.setDevicePixelRatio(dpr)
 
 		self._base_pixmap = base
 		self._hover_pixmap = MathScripts.pixmap_brightness(self._base_pixmap, self._setting.hover_pixmap_brightness)
@@ -122,17 +125,16 @@ class IconButton(QPushButton):
 		path.addRoundedRect(rect, self._radius, self._radius)
 
 		if self._current_pixmap:
-			painter.save()
-			painter.setClipPath(path)
-			
-			p_width = float(self._current_pixmap.width())
-			p_height = float(self._current_pixmap.height())
-			
+			dpr = self._current_pixmap.devicePixelRatio() or 1.0
+			p_width = self._current_pixmap.width() / dpr
+			p_height = self._current_pixmap.height() / dpr
+
 			x = (float(self.width()) - p_width) / 2.0
 			y = (float(self.height()) - p_height) / 2.0
-			
 			target_rect = QRectF(x, y, p_width, p_height)
-			
+
+			painter.save()
+			painter.setClipPath(path)
 			painter.drawPixmap(target_rect, self._current_pixmap, QRectF(self._current_pixmap.rect()))
 			painter.restore()
 
