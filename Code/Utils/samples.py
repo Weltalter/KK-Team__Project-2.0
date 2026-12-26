@@ -1,4 +1,4 @@
-from pathlib import Path
+from pathlib import Path as Pth
 from datetime import time, date
 from abc import ABC, abstractmethod
 from pydantic import BaseModel, model_validator
@@ -45,7 +45,7 @@ class ApplicationSample(BaseSample):
 
 class BookSample(BaseSample):
 	title: str = ''
-	poster: Path = None
+	poster: Pth = None
 	annotation: str = ''
 	authors: list = None
 	pages: int = 0
@@ -62,7 +62,7 @@ class BookSample(BaseSample):
 
 class GameSample(BaseSample):
 	title: str = ''
-	poster: Path = None
+	poster: Pth = None
 	description: str = ''
 	release_date: date = date.min
 	status: GameStatus = GameStatus.PLANNING
@@ -92,7 +92,7 @@ class MedicineSample(BaseSample):
 
 class MovieSample(BaseSample):
 	title: str = ''
-	poster: Path = None
+	poster: Pth = None
 	description: str = ''
 	duration: time = time()
 	release_date: date = date.min
@@ -112,7 +112,7 @@ class MovieSample(BaseSample):
 
 class RecipeSample(BaseSample):
 	title: str = ''
-	poster: Path = None
+	poster: Pth = None
 	ingredients: list = None
 	dish_type: DishType = DishType.OTHER
 	comment: str = ''

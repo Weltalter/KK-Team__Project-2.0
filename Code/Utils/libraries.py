@@ -3,9 +3,10 @@ import shutil
 import tempfile
 import json
 import logging
-from pathlib import Path
+from pathlib import Path as Pth
 from typing import Any
 from pydantic import BaseModel, PrivateAttr, TypeAdapter, ValidationError
+from Code.Utils.Constants.path import Path
 from Code.Utils.Patterns.singleton_meta import MetaSingleton
 from Code.Utils.samples import *
 from Code.Utils.Scripts.id_generator import IdGenerator
@@ -25,7 +26,14 @@ class LibraryActions(PropertyTracker):
 		super().__init__(*args, **kwargs)
 		super().__setattr__('_id_generator', IdGenerator())
 
-	def export_data(self, file_path: str = None, create_backup: bool = True) -> bool:
+	@property
+	def _library_file(self) -> Pth:
+		save_dir = Path().work_dir / 'Saves'
+		if not save_dir.is_absolute():
+			save_dir = Pth(__file__).resolve().parent.parent / save_dir
+		return save_dir / f'{self.__class__.__name__}.txt'
+
+	def export_data(self, create_backup: bool = True) -> bool:
 		"""Атомарно сохраняет данные библиотеки в JSON с опциональным созданием .bak копии.
 		
 		Args:
@@ -35,11 +43,7 @@ class LibraryActions(PropertyTracker):
 		if not self._is_changed:
 			logging.info(f'Библиотека "{self.__class__.__name__}": Изменений нет, экспорт отменен')
 			return True
-
-		if file_path is None:
-			file_path = f'{self.__class__.__name__}.txt'
-
-		target_path = Path(file_path).resolve()
+		target_path = Pth(self._library_file).resolve()
 		target_path.parent.mkdir(parents=True, exist_ok=True)
 		backup_path = target_path.with_suffix(target_path.suffix + '.bak')
 
@@ -60,7 +64,7 @@ class LibraryActions(PropertyTracker):
 				encoding="utf-8"
 			) as tmp_file:
 				tmp_file.write(json_data)
-				temp_path = Path(tmp_file.name)
+				temp_path = Pth(tmp_file.name)
 
 			os.replace(temp_path, target_path)
 
@@ -77,16 +81,13 @@ class LibraryActions(PropertyTracker):
 					pass
 			return False
 
-	def import_data(self, file_path: str = None):
+	def import_data(self):
 		"""Загружает данные из JSON. При повреждении основного файла пытается восстановиться из .bak.
 		
 		Args:
 			file_path: Путь загрузки json файла.
 		"""
-		if file_path is None:
-			file_path = f'{self.__class__.__name__}.txt'
-
-		target_path = Path(file_path).resolve()
+		target_path = Pth(self._library_file).resolve()
 		backup_path = target_path.with_suffix(target_path.suffix + '.bak')
 
 		logging.info(f'Библиотека "{self.__class__.__name__}": Импорт данных из {target_path}...')

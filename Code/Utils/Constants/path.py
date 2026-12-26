@@ -1,18 +1,22 @@
 import logging
+from pathlib import Path as Pth
 from configparser import ConfigParser, ExtendedInterpolation
 from Code.Utils.Patterns.singleton_meta import MetaSingleton
 
 
 class Path(metaclass=MetaSingleton):
-	path: str = 'DataFile/Files.ini/path.ini'
-	def __init__(self):
+	work_dir: Pth
+	def __init__(self, work_dir: Pth=None):
 		logging.info('Модуль "Path": Инициализация...')
+		if not work_dir is None:
+			self.work_dir = work_dir
+		
+		path = work_dir / 'DataFile/Files.ini/path.ini'
 		self._config = ConfigParser(interpolation=ExtendedInterpolation())
-		self._config.read(self.path, encoding='utf-8')
+		self._config.read(path, encoding='utf-8')
 
 		self._read_conf()
 		logging.info('Модуль "Path": Инициализация завершена')
-
 
 	def _read_conf(self):
 		if 'files' in self._config:
