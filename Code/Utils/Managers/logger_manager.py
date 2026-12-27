@@ -11,7 +11,7 @@ class ColumnAlignedFormatter(logging.Formatter):
 		
 		return super().format(record)
 	
-class Logger():
+class LoggerManager():
 	@staticmethod
 	def initialize():
 		logger = logging.getLogger()

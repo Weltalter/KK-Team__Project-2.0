@@ -14,7 +14,7 @@ from Code.Utils.Constants.enum import MenuId
 from Code.UI.Component.CommonWidget.icon_button import IconButton
 from Code.UI.Component.CommonWidget.icon_button import IconButton
 from Code.UI.Component.main_sidebar import MainSidebar
-from Code.UI.Menu.menu_manager import MenuManager
+from Code.Utils.Managers.menu_manager import MenuManager
 
 
 class MainWindow(QMainWindow):

@@ -2,14 +2,14 @@ import logging
 from pathlib import Path as Pth
 from Code.Utils.Patterns.singleton_meta import MetaSingleton
 from Code.UI.main_window import MainWindow
-from Code.UI.Menu.menu_manager import MenuManager
+from Code.Utils.Managers.menu_manager import MenuManager
 from Code.Utils.Constants.path import Path
 from Code.Utils.Constants.setting import Setting
 from Code.Utils.Constants.coordinate import Coordinate
 from Code.Utils.Constants.theme import Theme
 from Code.Utils.Constants.message import Message
 from Code.Utils.Constants.icon import Icon
-from Code.Utils.logger import Logger
+from Code.Utils.Managers.logger_manager import LoggerManager
 from Code.Utils.libraries import (
 	ApplicationLibrary,
 	BookLibrary,
@@ -27,7 +27,7 @@ class Runtime(metaclass=MetaSingleton):
 		self._initialize(work_dir=work_dir)
 
 	def _initialize(self, work_dir: Pth):
-		Logger.initialize()
+		LoggerManager.initialize()
 
 		logging.info('RT: Инициализация классов доступа...')
 		self._path = Path(work_dir)
