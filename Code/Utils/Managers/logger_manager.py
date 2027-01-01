@@ -1,6 +1,7 @@
 import os
 import logging
 from datetime import datetime
+from Code.Utils.Managers.flow_message_manager import FlowMessageManager
 
 
 class ColumnAlignedFormatter(logging.Formatter):
@@ -15,6 +16,7 @@ class LoggerManager():
 	@staticmethod
 	def initialize():
 		logger = logging.getLogger()
+		logger.addFilter(FlowMessageManager())
 		logger.setLevel(logging.DEBUG)
 		
 		logger.handlers.clear()

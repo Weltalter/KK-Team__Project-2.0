@@ -17,6 +17,7 @@ from Code.UI.Component.CommonWidget.icon_button import IconButton
 from Code.UI.Component.CommonWidget.icon_button import IconButton
 from Code.UI.Component.main_sidebar import MainSidebar
 from Code.Utils.Managers.menu_manager import MenuManager
+from Code.Utils.Managers.flow_message_manager import FlowMessageManager
 from Code.Utils.Scripts.import_export import ImportExport
 
 
@@ -38,6 +39,10 @@ class MainWindow(QMainWindow):
 		self._menu_manager = MenuManager()
 		self._menu_manager.set_screen_geometry(self.geometry())
 		self._menu_manager.build_menu()
+
+		self._flow_message_manager = FlowMessageManager()
+		self._flow_message_manager.initialize(window=self)
+
 		self.setCentralWidget(self.build_window())
 		logging.info('Экран "MainWindow": Инициализация завершена')
 
@@ -67,6 +72,19 @@ class MainWindow(QMainWindow):
 		btn_close = IconButton(width=size, height=size, path_to_icon=self._icon.i_exit, parent=sidebar_widget)
 		btn_close.move(*MathScripts.coordinate_scaling(self._coordinate.sidebar_btn_x, self._coordinate.sidebar_exit_btn_y))
 		btn_close.clicked.connect(self.close)
+
+
+		btn_1 = IconButton(width=size, height=size, path_to_icon=self._icon.i_exit, parent=sidebar_widget)
+		btn_1.move(*MathScripts.coordinate_scaling(self._coordinate.sidebar_btn_x, self._coordinate.sidebar_import_btn_y + 100))
+		btn_1.clicked.connect(lambda: logging.warning('WARNING'))
+
+		btn_2 = IconButton(width=size, height=size, path_to_icon=self._icon.i_exit, parent=sidebar_widget)
+		btn_2.move(*MathScripts.coordinate_scaling(self._coordinate.sidebar_btn_x, self._coordinate.sidebar_import_btn_y + 150))
+		btn_2.clicked.connect(lambda: logging.error('ERROR'))
+
+		btn_3 = IconButton(width=size, height=size, path_to_icon=self._icon.i_exit, parent=sidebar_widget)
+		btn_3.move(*MathScripts.coordinate_scaling(self._coordinate.sidebar_btn_x, self._coordinate.sidebar_import_btn_y + 200))
+		btn_3.clicked.connect(lambda: logging.critical('CRITICAL'))
 		
 		main_layout.addWidget(sidebar_widget)
 		#endregion
