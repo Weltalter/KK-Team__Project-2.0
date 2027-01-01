@@ -2,6 +2,7 @@ import logging
 from PyQt6.QtWidgets import (
 	QMainWindow,
 	QWidget,
+	QFileDialog,
 	QHBoxLayout
 )
 from PyQt6.QtCore import Qt
@@ -11,10 +12,12 @@ from Code.Utils.Constants.theme import Clr, Fnt
 from Code.Utils.Constants.message import Message
 from Code.Utils.Constants.icon import Icon
 from Code.Utils.Constants.enum import MenuId
+from Code.Utils.Constants.path import Path
 from Code.UI.Component.CommonWidget.icon_button import IconButton
 from Code.UI.Component.CommonWidget.icon_button import IconButton
 from Code.UI.Component.main_sidebar import MainSidebar
 from Code.Utils.Managers.menu_manager import MenuManager
+from Code.Utils.Scripts.import_export import ImportExport
 
 
 class MainWindow(QMainWindow):
@@ -55,9 +58,11 @@ class MainWindow(QMainWindow):
 		
 		btn_export = IconButton(width=size, height=size, path_to_icon=self._icon.i_export, parent=sidebar_widget)
 		btn_export.move(*MathScripts.coordinate_scaling(self._coordinate.sidebar_btn_x, self._coordinate.sidebar_export_btn_y))
-		
+		btn_export.clicked.connect(self._exp)
+
 		btn_import = IconButton(width=size, height=size, path_to_icon=self._icon.i_import, parent=sidebar_widget)
 		btn_import.move(*MathScripts.coordinate_scaling(self._coordinate.sidebar_btn_x, self._coordinate.sidebar_import_btn_y))
+		btn_import.clicked.connect(self._imp)
 		
 		btn_close = IconButton(width=size, height=size, path_to_icon=self._icon.i_exit, parent=sidebar_widget)
 		btn_close.move(*MathScripts.coordinate_scaling(self._coordinate.sidebar_btn_x, self._coordinate.sidebar_exit_btn_y))
@@ -70,6 +75,26 @@ class MainWindow(QMainWindow):
 
 		btn_setting.clicked.connect(lambda: self._menu_manager.switch_menu(MenuId.MAIN))
 		return central_widget
+
+	def _exp(self):
+		logging.info('Экспорт сохранения: Начало экспорта')
+		ImportExport.export_save(Path().work_dir)
+		logging.info('Экспорт сохранения: Конец экспорта')
+
+	def _imp(self):
+		logging.info('Импорт сохранения: Начало импорта')
+		target_dir, _ = QFileDialog.getOpenFileName(
+			self,
+			'Выберите архив сохранений',
+			str(Path().work_dir),
+			'Архивы (*.zip);;Все файлы (*.*)',
+		)
+		if not target_dir:
+			logging.info('Импорт сохранения: Отмена импорта')
+			return
+
+		ImportExport.import_save(Path().work_dir, target_dir)
+		logging.info('Импорт сохранения: Конец импорта')
 
 	def update_theme(self):
 		self.setStyleSheet(f'''
