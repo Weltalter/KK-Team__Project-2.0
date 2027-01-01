@@ -29,20 +29,20 @@ class Runtime(metaclass=MetaSingleton):
 	def _initialize(self, work_dir: Pth):
 		LoggerManager.initialize()
 
-		logging.info('RT: Инициализация классов доступа...')
+		logging.info('Система: Инициализация классов доступа...')
 		self._path = Path(work_dir)
 		self._setting = Setting()
 		self._coordinate = Coordinate()
 		self._theme = Theme()
 		self._message = Message()
 		self._icon = Icon()
-		logging.info('RT: Инициализация классов доступа завершена')
+		logging.info('Система: Инициализация классов доступа завершена')
 		
-		logging.info('RT: Инициализация менеджера меню...')
+		logging.info('Система: Инициализация менеджера меню...')
 		self.menu_manager = MenuManager()
-		logging.info('RT: Инициализация менеджера меню завершена')
+		logging.info('Система: Инициализация менеджера меню завершена')
 		
-		logging.info('RT: Инициализация библиотек...')
+		logging.info('Система: Инициализация библиотек...')
 		self._l_application = ApplicationLibrary()
 		self._l_application.load_data()
 
@@ -66,18 +66,18 @@ class Runtime(metaclass=MetaSingleton):
 		
 		self._l_account = AccountLibrary()
 		self._l_account.load_data()
-		logging.info('RT: Инициализация библиотек завершена')
+		logging.info('Система: Инициализация библиотек завершена')
 
 	def run(self):
 		self.test = MainWindow()
 		self.test.show()
 
 	def before_exit(self):
-		logging.info('RT: Завершение работы...')
-		logging.info('RT: Сохранение данных...')
+		logging.info('Система: Завершение работы...')
+		logging.info('Система: Сохранение данных...')
 		
 		self._setting.save_conf()
-		logging.info('RT: Настройки сохранены')
+		logging.info('Система: Настройки сохранены')
 
 		self._l_application.save_data()
 		self._l_book.save_data()
@@ -87,4 +87,4 @@ class Runtime(metaclass=MetaSingleton):
 		self._l_recipe.save_data()
 		self._l_website.save_data()
 		self._l_account.save_data()
-		logging.info('RT: библиотеки сохранены')
+		logging.info('Система: Библиотеки сохранены')
