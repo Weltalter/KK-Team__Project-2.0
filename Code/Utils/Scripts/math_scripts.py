@@ -36,15 +36,21 @@ class MathScripts:
 			factor: Коэффициент яркости (например, 0.9 для затемнения на 10%, 1.2 для осветления)
 		"""
 		hex_color = hex_color.lstrip('#')
-		r, g, b = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+
+		if len(hex_color) == 8:
+			alpha, rgb_part = hex_color[:2], hex_color[2:]
+		else:
+			alpha, rgb_part = None, hex_color
+
+		r, g, b = tuple(int(rgb_part[i:i+2], 16) for i in (0, 2, 4))
 		r, g, b = r / 255.0, g / 255.0, b / 255.0
-		
+
 		h, s, v = colorsys.rgb_to_hsv(r, g, b)
-		
 		v = max(0.0, min(v * factor, 1.0))
-		
 		r, g, b = colorsys.hsv_to_rgb(h, s, v)
-		return f"#{int(r * 255):02x}{int(g * 255):02x}{int(b * 255):02x}"
+
+		rgb_hex = f'{int(r * 255):02x}{int(g * 255):02x}{int(b * 255):02x}'
+		return f'#{alpha}{rgb_hex}' if alpha else f'#{rgb_hex}'
 
 	@staticmethod
 	def pixmap_brightness(pixmap: QPixmap, factor: float) -> QPixmap:
