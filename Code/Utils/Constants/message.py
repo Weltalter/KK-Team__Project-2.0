@@ -26,6 +26,13 @@ class Message(metaclass=MetaSingleton):
 		else:
 			logging.critical(f'Секция "{self._current_language}.swipes" не найдена')
 
+		if f'{self._current_language}.toast' in self._config:
+			self.toast_warning = self._config.get(f'{self._current_language}.toast', 'toast_warning')
+			self.toast_error = self._config.get(f'{self._current_language}.toast', 'toast_error')
+			self.toast_critical = self._config.get(f'{self._current_language}.toast', 'toast_critical')
+		else:
+			logging.critical(f'Секция "{self._current_language}.toast" не найдена')
+		
 		if f'{self._current_language}' in self._config:
 			self.m_version = self._config.get(f'{self._current_language}', 'version')
 		else:

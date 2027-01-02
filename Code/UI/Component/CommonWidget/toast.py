@@ -1,23 +1,31 @@
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import QTimer
+from Code.Utils.Constants.coordinate import Coordinate
+from Code.Utils.Constants.message import Message
+from Code.Utils.Constants.theme import Clr
+from Code.Utils.Constants.setting import Setting
 from Code.UI.Component.CommonWidget.text_button import TextButton
 
 
 class Toast(TextButton):
 	"""Всплывающее уведомление с цветной рамкой. Закрывается по таймеру или клику."""
 
-	STYLES = {
-		'warning':  ("#CCF9A825", 'warning', 3000),
-		'error':    ('#CCE53935', 'error', 4000),
-		'critical': ("#CC931313", 'critical', 8000),
-	}
-
-	WIDTH, HEIGHT = 120, 40
-
 	def __init__(self, parent, manager, level: str):
+		self._coordinate = Coordinate()
+		self._message = Message()
+		self._setting = Setting()
 		self._manager = manager
-		bg_color, label, lifetime = self.STYLES.get(level, self.STYLES['error'])
 
-		super().__init__(width=self.WIDTH, height=self.HEIGHT, radius=6, border_flag=True, font_size=14, parent=parent)
+		match level:
+			case 'warning':
+				bg_color, label, lifetime = Clr.toast_warning, self._message.toast_warning, self._setting.toast_warning_timeout
+			case 'error':
+				bg_color, label, lifetime = Clr.toast_error, self._message.toast_error, self._setting.toast_error_timeout
+			case 'critical':
+				bg_color, label, lifetime = Clr.toast_critical, self._message.toast_critical, self._setting.toast_critical_timeout
+
+		super().__init__(width=self._coordinate.toast_width, height=self._coordinate.toast_height,
+		                 radius=self._coordinate.toast_radius, border_flag=True,
+						 font_size=self._coordinate.toast_font_size, parent=parent)
 		self.set_text(label)
 		self.set_color(bg_color)
 

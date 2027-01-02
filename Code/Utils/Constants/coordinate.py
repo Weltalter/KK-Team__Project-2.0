@@ -72,6 +72,14 @@ class Coordinate(metaclass=MetaSingleton):
 			self.filter_height_margin = self._config.getint('common_widget', 'filter_height_margin')
 			self.filter_btn_font_size = self._config.getint('common_widget', 'filter_btn_font_size')
 			self.filter_btn_padding = self._config.getint('common_widget', 'filter_btn_padding')
+			
+			self.toast_width_margin = self._config.getint('common_widget', 'toast_width_margin')
+			self.toast_height_margin = self._config.getint('common_widget', 'toast_height_margin')
+			self.toast_offset = self._config.getint('common_widget', 'toast_offset')
+			self.toast_width = self._config.getint('common_widget', 'toast_width')
+			self.toast_height = self._config.getint('common_widget', 'toast_height')
+			self.toast_radius = self._config.getint('common_widget', 'toast_radius')
+			self.toast_font_size = self._config.getint('common_widget', 'toast_font_size')
 		else:
 			logging.critical('Секция "common_widget" не найдена')
 

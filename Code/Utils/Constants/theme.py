@@ -15,6 +15,10 @@ class Clr():
 	_current_theme_id: int = 0
 	all_theme: list[dict[ColorName, str]] = [{}, {}, {}]
 	filter_field: dict[FilterState, str] = {}
+	
+	toast_warning: str = ''
+	toast_error: str = ''
+	toast_critical: str = ''
 
 	_subscribers: set[weakref.WeakMethod] = set()
 
@@ -123,6 +127,10 @@ class Theme(metaclass=MetaSingleton):
 			Clr.filter_field[FilterState.NEUTRAL] = self._config.get('other', 'filter_neutral_background_color')
 			Clr.filter_field[FilterState.DISABLE] = self._config.get('other', 'filter_disable_background_color')
 			Clr.filter_field[FilterState.ENABLE] = self._config.get('other', 'filter_enable_background_color')
+
+			Clr.toast_warning = self._config.get('other', 'toast_warning_background_color')
+			Clr.toast_error = self._config.get('other', 'toast_error_background_color')
+			Clr.toast_critical = self._config.get('other', 'toast_critical_background_color')
 		else:
 			logging.critical('Секция "other" не найдена')
 

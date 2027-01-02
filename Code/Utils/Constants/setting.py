@@ -25,13 +25,17 @@ class Setting(PropertyTracker, metaclass=MetaSingleton):
 			self.theme_title = self._config.get('current', 'theme_title')
 			self.language_id = self._config.getint('current', 'language_id')
 			self.language_title = self._config.get('current', 'language_title')
-			self.maximum_velocity = self._config.getfloat('current', 'maximum_velocity', fallback=0.15)
-			self.deceleration_factor = self._config.getfloat('current', 'deceleration_factor', fallback=0.25)
-			self.mouse_press_event_delay = self._config.getfloat('current', 'mouse_press_event_delay', fallback=0.5)
-			self.hover_pixmap_brightness = self._config.getfloat('current', 'hover_pixmap_brightness', fallback=0.85)
-			self.pressed_pixmap_brightness = self._config.getfloat('current', 'pressed_pixmap_brightness', fallback=0.70)
-			self.hover_color_brightness = self._config.getfloat('current', 'hover_color_brightness', fallback=0.85)
-			self.pressed_color_brightness = self._config.getfloat('current', 'pressed_color_brightness', fallback=0.70)
+
+			self.maximum_velocity = self._config.getfloat('current', 'maximum_velocity')
+			self.deceleration_factor = self._config.getfloat('current', 'deceleration_factor')
+			self.mouse_press_event_delay = self._config.getfloat('current', 'mouse_press_event_delay')
+			self.hover_pixmap_brightness = self._config.getfloat('current', 'hover_pixmap_brightness')
+			self.pressed_pixmap_brightness = self._config.getfloat('current', 'pressed_pixmap_brightness')
+			self.hover_color_brightness = self._config.getfloat('current', 'hover_color_brightness')
+			self.pressed_color_brightness = self._config.getfloat('current', 'pressed_color_brightness')
+			self.toast_warning_timeout = self._config.getint('current', 'toast_warning_timeout')
+			self.toast_error_timeout = self._config.getint('current', 'toast_error_timeout')
+			self.toast_critical_timeout = self._config.getint('current', 'toast_critical_timeout')
 		else:
 			logging.critical('Секция "current" не найдена')
 		self._ignore_changes = False
@@ -50,13 +54,6 @@ class Setting(PropertyTracker, metaclass=MetaSingleton):
 		self._config.set('current', 'theme_title', str(self.theme_title))
 		self._config.set('current', 'language_id', str(self.language_id))
 		self._config.set('current', 'language_title', str(self.language_title))
-		self._config.set('current', 'maximum_velocity', str(self.maximum_velocity))
-		self._config.set('current', 'deceleration_factor', str(self.deceleration_factor))
-		self._config.set('current', 'mouse_press_event_delay', str(self.mouse_press_event_delay))
-		self._config.set('current', 'hover_pixmap_brightness', str(self.hover_pixmap_brightness))
-		self._config.set('current', 'pressed_pixmap_brightness', str(self.pressed_pixmap_brightness))
-		self._config.set('current', 'hover_color_brightness', str(self.hover_color_brightness))
-		self._config.set('current', 'pressed_color_brightness', str(self.pressed_color_brightness))
 
 		file_path = Path().setting_path
 		try:
